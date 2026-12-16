@@ -12,4 +12,5 @@ if [ -e "$conf/gateway.py" ]; then
   exit 1
 fi
 cp "$root/src/gateway.py" "$conf/gateway.py"
-printf '%s\n' "Gateway installed: $conf/gateway.py" "Edit $conf/config.json, set runtime to gateway, and set provider credentials." "Test: python3 '$conf/gateway.py' --test-push" "Run: python3 '$conf/gateway.py' --dry-run"
+bash "$root/scripts/install-bin.sh"
+printf '%s\n' "Gateway installed: $conf/gateway.py" "Edit $conf/config.json to set provider credentials. Select runtime with herdr-smart-notify runtime gateway." "Test: python3 '$conf/gateway.py' --test-push" "Run: python3 '$conf/gateway.py' --dry-run"

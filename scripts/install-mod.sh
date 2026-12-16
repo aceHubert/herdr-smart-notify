@@ -21,4 +21,5 @@ else
 fi
 mkdir -p "$dest"
 cp "$root/src/mod/"*.js "$root/src/mod/mod.json" "$dest/"
-printf '%s\n' "Mod installed: $dest" "Edit $conf/config.json (runtime: mod, provider credentials)." 'Show one docked copy in Herdr; leave the app running.'
+bash "$root/scripts/install-bin.sh"
+printf '%s\n' "Mod installed: $dest" "Edit $conf/config.json to set provider credentials. Select runtime with herdr-smart-notify runtime mod." 'Show one docked copy in Herdr; leave the app running.'

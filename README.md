@@ -7,6 +7,7 @@
 ## 目录
 
 ```text
+bin/herdr-smart-notify # CLI：查询和切换运行端
 src/
   gateway.py         # 独立网关：Herdr Core events.subscribe
   mod/
@@ -29,7 +30,23 @@ tests/              # Python / JavaScript 状态机测试
 | 当前会话焦点 | 不可见 | 可用于取消已查看的完成通知 |
 | macOS 自动启动 | launchd | 随已显示过的布局 Mod |
 
-`runtime` 只选 `gateway` 或 `mod`，不要同时启用两者，也不要同时使用其他重复推送的插件。两种模式共享 `~/.config/herdr-smart-notify/config.json` 和 `mode`，各自具有独立的状态机，当前不跨进程共享去重记录。切换前先停止旧运行端，等待其在途 HTTP 请求结束，再调整配置并启动新运行端。一个尚未解决的 Blocked 事件可能在切换或重启后再次通知。
+`runtime` 只选 `gateway` 或 `mod`，不要同时启用两者，也不要同时使用其他重复推送的插件。两种模式共享 `~/.config/herdr-smart-notify/config.json` 和 `mode`，各自具有独立的状态机，当前不跨进程共享去重记录。两端在每次推送前复查 runtime；已发出的 HTTP 请求无法撤回。一个尚未解决的 Blocked 事件可能在切换或重启后再次通知。
+
+## Runtime 命令
+
+首次安装任一运行端时会安装 CLI，也可独立安装/升级：
+
+```bash
+bash scripts/install-bin.sh
+export PATH="$HOME/.local/bin:$PATH" # 如尚未加入 PATH，可写入 ~/.zshrc
+herdr-smart-notify runtime          # 查询：gateway 或 mod
+herdr-smart-notify runtime gateway  # 选择独立网关
+herdr-smart-notify runtime mod      # 选择 Desktop Mod
+```
+
+命令只原子更新共享配置的 `runtime`，保留推送凭证和其他字段，不修改 Auto/Desktop/Mobile 模式。CLI 需要 Python 3.9+；纯 Mod 运行本身仍不需要 Python。
+
+安装两个运行端并让 LaunchAgent 常驻后，无需手工重启：选择 `mod` 时 Gateway 结束 Core 订阅进入待机，选择 `gateway` 时自动重新订阅；已加载的 Mod 根据配置自动启停通知。切换在各自下一次配置读取时生效，通常数秒。命令不会安装或启动未运行的组件，也不会打开 Herdr Desktop；Mod 必须已加载。若仅使用 Mod，无需安装 Gateway。已安装旧版的用户须更新两端源码后才能使用 Gateway 待机/恢复能力。
 
 ## 初始化配置
 
@@ -48,10 +65,11 @@ Bark：iPhone 安装 Bark 并允许锁屏通知，把设备 Key 填入 `device_k
 
 ## A. 独立网关（macOS）
 
-将配置的 `runtime` 改为 `gateway`。
+安装后执行 `herdr-smart-notify runtime gateway`（或编辑配置）。
 
 ```bash
 bash scripts/install-gateway.sh
+herdr-smart-notify runtime gateway
 python3 ~/.config/herdr-smart-notify/gateway.py --presence
 python3 ~/.config/herdr-smart-notify/gateway.py --test-push
 python3 ~/.config/herdr-smart-notify/gateway.py --dry-run
@@ -69,11 +87,12 @@ python3 ~/.config/herdr-smart-notify/gateway.py --mode auto
 
 ## B. 纯 Mod
 
-将配置的 `runtime` 改为 `mod`，停用独立网关。安装：
+安装后选择 Mod；已更新的 Gateway 会自动进入待机。安装：
 
 ```bash
 herdr-app check ./src/mod
 bash scripts/install-mod.sh
+herdr-smart-notify runtime mod
 ```
 
 安装到 `$HERDR_APP_HOME/mods/smart-notify`（默认 `~/.config/herdr-app/mods/smart-notify`）。首次识别时按 `mod.json` 在当前布局底部放置一个面板，切换布局后需确保仍有一个已显示过的 Mod 实例。保留单一 Herdr Desktop 窗口/进程，面板显示模式、状态及待通知数量，并提供 Auto / Desktop / Mobile 三个按钮。窗口最小化或隐藏后，已加载的 Mod 定时器继续运行；完全退出 Desktop、移除面板或切换到未包含该 Mod 的布局后不保证运行。

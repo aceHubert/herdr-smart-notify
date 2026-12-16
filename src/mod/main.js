@@ -66,10 +66,9 @@ export default class SmartNotify extends View {
         for(const [id,job] of this.policy.due(now,this.away,cfg)) {
           if(this.closed || owner!==this) break;
           // Refresh live state and configuration immediately before each send.
-          const latest=await config();
-          if(this.closed || latest.runtime!=='mod') break;
           const mode=await readMode(); const p=await readPresence();
-          if(this.closed || !isAway(mode,p,latest.away_seconds??90)) break;
+          const latest=await config();
+          if(this.closed || latest.runtime!=='mod' || !isAway(mode,p,latest.away_seconds??90)) break;
           this.policy.observe(agents(),clock(),latest);
           if(this.policy.pending.get(id)!==job || !this.policy.due(clock(),true,latest).some(([key])=>key===id)) continue;
           const label={blocked:'Needs you',error:'Error',done:'Done'}[job.kind];

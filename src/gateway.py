@@ -250,11 +250,13 @@ async def monitor(hc, p):
         await asyncio.sleep(3)
 
 
-async def dispatch(config, p, dry_run):
+async def dispatch(p, dry_run):
     while True:
         # Keep thresholds live; changes to min_work affect subsequent transitions.
         try:
             current = get_config()
+            if current['runtime'] != 'gateway':
+                return
             p.min_work = current['min_work_seconds']
             p.completion_ttl = current['completion_ttl_seconds']
             p.attention_ttl = current['attention_ttl_seconds']
@@ -268,9 +270,11 @@ async def dispatch(config, p, dry_run):
                 continue
             # Revalidate after any earlier request or asynchronous presence check.
             try:
-                latest = get_config()
                 idle, locked = await asyncio.to_thread(presence)
-                if latest['runtime'] != 'gateway' or not is_away(read_mode(), idle, locked, latest['away_seconds']):
+                latest = get_config()
+                if latest['runtime'] != 'gateway':
+                    return
+                if not is_away(read_mode(), idle, locked, latest['away_seconds']):
                     break
                 if not p.ready or p.pending.get(addr) is not job or job['kind'] not in latest['events']:
                     continue
@@ -291,12 +295,34 @@ async def dispatch(config, p, dry_run):
         await asyncio.sleep(3)
 
 
-async def run(args, config):
-    hc = args.hc or config.get('hc') or shutil.which('hc')
-    if not hc:
-        raise SystemExit('hc not found: set absolute path in config.json')
-    p = Policy(config['min_work_seconds'], config['completion_ttl_seconds'], config['attention_ttl_seconds'])
-    await asyncio.gather(monitor(hc, p), dispatch(config, p, args.dry_run))
+async def run(args):
+    # Keep the process/LaunchAgent alive, but disconnect from Core in mod mode.
+    # Recreate policy from a fresh snapshot when gateway mode is selected again.
+    parked = False
+    while True:
+        try:
+            config = get_config()
+        except (OSError, ValueError, TypeError):
+            config = {}
+        if config.get('runtime') != 'gateway':
+            if not parked:
+                LOG.info('Gateway standby; select runtime gateway to resume')
+                parked = True
+            await asyncio.sleep(3)
+            continue
+        hc = args.hc or config.get('hc') or shutil.which('hc')
+        if not hc:
+            LOG.warning('hc not found: set absolute path in config.json')
+            await asyncio.sleep(10)
+            continue
+        parked = False
+        p = Policy(config['min_work_seconds'], config['completion_ttl_seconds'], config['attention_ttl_seconds'])
+        task = asyncio.create_task(monitor(hc, p))
+        try:
+            await dispatch(p, args.dry_run)
+        finally:
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
 
 
 def main():
@@ -323,15 +349,13 @@ def main():
         except Exception as e:
             raise SystemExit(f'Push failed: {type(e).__name__}')
         print('Push accepted by server'); return
-    if config.get('runtime') != 'gateway':
-        raise SystemExit('Set runtime to gateway in config.json first.')
     with (HOME / 'gateway.lock').open('a') as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise SystemExit('Gateway is already running.')
         try:
-            asyncio.run(run(args, config))
+            asyncio.run(run(args))
         except KeyboardInterrupt:
             pass
 

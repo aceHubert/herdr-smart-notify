@@ -13,8 +13,8 @@ if [ -e "$plist" ]; then echo "LaunchAgent already exists: $plist"; exit 1; fi
 import json, plistlib, sys
 from pathlib import Path
 p, python, hc, conf, label = sys.argv[1:]
-if json.loads(Path(conf,'config.json').read_text()).get('runtime') != 'gateway':
-    raise SystemExit('Set runtime to gateway before installing the LaunchAgent')
+if json.loads(Path(conf,'config.json').read_text()).get('runtime') not in ('gateway','mod'):
+    raise SystemExit('Set runtime to gateway or mod before installing the LaunchAgent')
 with open(p,'xb') as f:
     plistlib.dump(dict(Label=label,ProgramArguments=[python,conf+'/gateway.py','--hc',hc],RunAtLoad=True,KeepAlive=True,ThrottleInterval=15,StandardOutPath=conf+'/gateway.log',StandardErrorPath=conf+'/gateway.log'),f)
 PY
