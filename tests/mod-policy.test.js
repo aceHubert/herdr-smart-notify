@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Policy, isAway, parsePresence, makePush, validateConfig} from '../src/mod/policy.js';
+const cfg={runtime:'mod',min_work_seconds:60,completion_ttl_seconds:300,attention_ttl_seconds:0,events:['blocked','done','error']};
+function setup(){const p=new Policy(); const observe=(status,t,extra={})=>p.observe([{address:'box/t7',app:'codex',status,since:t*1000,...extra}],t,cfg);observe('working',100); return {p,observe};}
+test('blocked is deferred at desk and sent away',()=>{const {p,observe}=setup();observe('blocked',110);assert.equal(p.due(110,false,cfg).length,0);assert.equal(p.due(200,true,cfg)[0][1].kind,'blocked');});
+test('resolved request cancels',()=>{const {p,observe}=setup();observe('blocked',110);observe('working',120);assert.equal(p.due(200,true,cfg).length,0);});
+test('long turn done then viewed becomes idle',()=>{const {p,observe}=setup();observe('done',165);assert.equal(p.due(165,true,cfg)[0][1].duration,65);observe('idle',166);assert.equal(p.due(166,true,cfg).length,0);});
+test('short turn stays quiet',()=>{const {p,observe}=setup();observe('done',130);assert.equal(p.due(200,true,cfg).length,0);});
+test('working idle completion expires',()=>{const {p,observe}=setup();observe('idle',165);assert.equal(p.due(165,true,cfg).length,1);assert.equal(p.due(466,true,cfg).length,0);});
+test('blocked time included in long turn',()=>{const {p,observe}=setup();observe('blocked',120);observe('working',150);observe('done',165);assert.equal(p.due(165,true,cfg)[0][1].duration,65);});
+test('initial done is quiet but unresolved blocked is kept',()=>{const p=new Policy();p.observe([{address:'t1',status:'done'},{address:'t2',status:'blocked'}],100,cfg);assert.deepEqual(p.due(100,true,cfg).map(x=>x[0]),['t2']);});
+test('dedup while status unchanged',()=>{const {p,observe}=setup();observe('blocked',110);p.pending.delete('box/t7');observe('blocked',115);assert.equal(p.due(200,true,cfg).length,0);});
+test('removed agent cancels',()=>{const {p,observe}=setup();observe('error',110);p.observe([],111,cfg);assert.equal(p.due(200,true,cfg).length,0);});
+test('filtered events and retry',()=>{const {p,observe}=setup();observe('error',110);assert.equal(p.due(200,true,{...cfg,events:['blocked']}).length,0);p.pending.get('box/t7').retry=230;assert.equal(p.due(200,true,cfg).length,0);assert.equal(p.due(230,true,cfg).length,1);});
+test('auto presence, overrides, unknown fail closed',()=>{assert.deepEqual(parsePresence('"HIDIdleTime" = 91000000000'),{idle:91,locked:false});assert.equal(isAway('auto',{idle:91,locked:false},90),true);assert.equal(isAway('auto',{idle:0,locked:true},90),true);assert.equal(isAway('auto',{idle:null,locked:false},90),false);assert.equal(isAway('desktop',{idle:1000,locked:true},90),false);assert.equal(isAway('mobile',{idle:0,locked:false},90),true);});
+test('push requests contain only intended metadata',()=>{const r=makePush({provider:'bark',device_key:'example-test'},'Title','Agent · t7');assert.equal(r.url,'https://api.day.app/push');assert.deepEqual(JSON.parse(r.options.body),{device_key:'example-test',title:'Title',body:'Agent · t7',group:'Herdr AFK'});const n=makePush({provider:'ntfy',topic:'example-topic',token:'test'},'Title','Body');assert.equal(n.options.headers.Authorization,'Bearer test');assert.throws(()=>makePush({server:'http://example.com',device_key:'test'},'x','y'));});
+test('invalid config rejects',()=>{assert.throws(()=>validateConfig({...cfg,runtime:'both'}));assert.throws(()=>validateConfig({...cfg,away_seconds:-1}));assert.throws(()=>validateConfig({...cfg,events:['unknown']}));assert.equal(validateConfig(cfg),cfg);});

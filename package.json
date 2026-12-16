@@ -1,0 +1,1 @@
+{"name":"herdr-smart-notify","version":"0.2.0-preview","private":true,"type":"module","scripts":{"test":"node --test tests/mod-policy.test.js"}}

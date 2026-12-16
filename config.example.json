@@ -1,0 +1,10 @@
+{
+  "runtime": "mod",
+  "provider": "bark",
+  "device_key": "REPLACE_WITH_BARK_KEY",
+  "away_seconds": 90,
+  "min_work_seconds": 300,
+  "completion_ttl_seconds": 300,
+  "attention_ttl_seconds": 0,
+  "events": ["blocked", "done", "error"]
+}
