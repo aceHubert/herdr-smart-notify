@@ -1,0 +1,165 @@
+src/cli/autostart.ts
+  h_8158b585b672a3 1-65
+pnpm-lock.yaml
+  h_8158b585b672a3 1-417
+mod/mod.json
+  s_e712ebcd194708::t_6fe0928a893f01 2-5
+.gitignore
+  s_e712ebcd194708::t_7c03fe1c3b47e3 9
+  s_e712ebcd194708::t_b28455ae59517a 10-11
+  s_e712ebcd194708::t_f60853f6cff748 12
+src/gateway/presence.ts
+  s_e712ebcd194708::t_b28455ae59517a 1-27
+src/cli/index.ts
+  h_8158b585b672a3 1-115
+mod/shortcut.js
+  s_e712ebcd194708::t_4654705916f41b 1-8,10-24
+src/gateway/service.ts
+  s_e712ebcd194708::t_4adef9a21594fb 1-9,11-25,27-35,37-71,73-86,88-94,96-118,120-138,140-181,184-189,192,197,202
+  s_e712ebcd194708::t_95905025d7348e 87
+  s_e712ebcd194708::t_e5b1fc75a2eadd 190-191
+  s_e712ebcd194708::t_32cdce96047ce5 182-183
+  s_e712ebcd194708::t_d9f342ac8f507c 119
+  s_e712ebcd194708::t_9eb02fb2a64a87 198-199
+  s_e712ebcd194708::t_dbea60784e3bc1 139
+  s_e712ebcd194708::t_ebd96793a144b5 26
+  s_e712ebcd194708::t_3967c4b0298411 10
+  s_e712ebcd194708::t_afc892461bb4e9 193-194
+  s_e712ebcd194708::t_88d6fc51173b5a 95
+  s_e712ebcd194708::t_918c67e2459f03 36
+  s_e712ebcd194708::t_0dbbe11bca9330 72
+  s_e712ebcd194708::t_612a0f206c3144 195-196
+  s_e712ebcd194708::t_20e165f77ca353 200-201
+  s_e712ebcd194708::t_074ce47c28e20f 203-204
+tests/cli.test.js
+  s_e712ebcd194708::t_f855d2ae608f75 11-13
+  s_e712ebcd194708::t_b28455ae59517a 10
+  s_e712ebcd194708::t_ac7a6fad11b24d 7-9
+  h_8158b585b672a3 1-6,14-117
+mod/main.js
+  h_8158b585b672a3 1-8,10,16,36-37,39,41-50,52-57,60-83,85-94,96-113,115-142,144-163,165,168-174,176-236,238-249,252-255,257-313
+mod/icons/monitor.svg
+  s_e712ebcd194708::t_841605b7727b58 1
+src/gateway/policy.ts
+  s_e712ebcd194708::t_2f2f6ad7001cfb 203-204
+  s_e712ebcd194708::t_9d8da77a8baf09 84
+  s_e712ebcd194708::t_2f7fcec6d08154 131-133
+  s_e712ebcd194708::t_ff727ba22dfb34 173-175
+  s_e712ebcd194708::t_0c0425bd759152 64
+  s_e712ebcd194708::t_b28455ae59517a 1-63,65-83,85-130,134-150,152-172,176-202
+  s_e712ebcd194708::t_4259544277b203 151
+src/gateway/cli.ts
+  h_8158b585b672a3 1-97
+tsconfig.json
+  h_8158b585b672a3 1-17
+src/gateway/config.ts
+  h_8158b585b672a3 89-94
+  s_e712ebcd194708::t_6026303c572b85 86-88
+  s_e712ebcd194708::t_b28455ae59517a 1-85
+tests/gateway.test.js
+  h_8158b585b672a3 1-364
+tests/shortcut.test.js
+  s_e712ebcd194708::t_b28455ae59517a 3-4
+  s_e712ebcd194708::t_1845165d5b9b80 1-2,21-57
+  s_e712ebcd194708::t_7ad6d75e1c73b6 5-9,18-20
+  s_e712ebcd194708::t_cce2e8cf1ff6d3 10-17
+config.schema.json
+  s_e712ebcd194708::t_7ad6d75e1c73b6 30-31,34
+  s_e712ebcd194708::t_17459e5ece1e68 33
+  s_e712ebcd194708::t_a9c3e0fa5ce768 32
+  s_e712ebcd194708::t_98598ddd1b6c15 61-69,71-76
+  s_e712ebcd194708::t_e3b2a67c4096a2 77-79
+  s_e712ebcd194708::t_a4c8e2e287127a 60,70,80,87,94,101
+src/cli/paths.ts
+  h_8158b585b672a3 1-29
+src/cli/configure.ts
+  h_8158b585b672a3 1-42
+README.md
+  h_8158b585b672a3 3,5-8,10,12,14,16-18,20,22,25-27,30,32,34-36,38,40,42,44-45,47,49,51,53,55-59,61,63,65-72,74,76-78,81-85,88,90,92-100,102,104-106,108,110-111,113,115
+tests/configure.test.js
+  s_e712ebcd194708::t_54687d7e338f62 58-60
+  h_8158b585b672a3 1-40,48-53,61
+  s_e712ebcd194708::t_05df1033898078 45-47,54-56
+  s_e712ebcd194708::t_30a8ba11985522 41-43
+  s_e712ebcd194708::t_e53d524a19763b 44,57
+mod/icons/activity.svg
+  s_e712ebcd194708::t_5907fcbf066e75 1
+mod/icons/settings.svg
+  s_e712ebcd194708::t_6f7064ce84004e 1
+mod/icons/refresh-cw.svg
+  s_e712ebcd194708::t_c7e598c7ddce41 1
+mod/icons/smartphone.svg
+  s_e712ebcd194708::t_91b6a29ceea3e7 1
+mod/icons/bell-off.svg
+  s_e712ebcd194708::t_25aaca9aba521d 1
+mod/keys.json
+  s_e712ebcd194708::t_11b90cbf0840b3 1-8
+tests/timings.test.js
+  s_e712ebcd194708::t_7faeb47fa6f8d2 1-3,6-29,43-62
+  s_e712ebcd194708::t_29a817269637d9 30-42
+  s_e712ebcd194708::t_b28455ae59517a 4-5
+mod/icons/info.svg
+  s_e712ebcd194708::t_017925920aaed1 1
+src/gateway/notify.ts
+  s_e712ebcd194708::t_b28455ae59517a 1-54
+src/cli/install.ts
+  h_8158b585b672a3 1-51
+src/cli/runtime.ts
+  h_8158b585b672a3 1-49
+mod/icons/bell-ring.svg
+  s_e712ebcd194708::t_f3443a0054aada 1
+mod/panel.js
+  h_8158b585b672a3 1-333
+package.json
+  h_8158b585b672a3 3-4,12-19,21-23,25-26,33-34,40-44,49-50
+  s_e712ebcd194708::t_df7e10dc085267 1-2,20,39,51
+  s_e712ebcd194708::t_14aef988a31a54 5-11,24,32,35,38,45-48
+  s_e712ebcd194708::t_739fc86c85a4d7 30-31
+  s_e712ebcd194708::t_b3568db3b2c842 36-37
+  s_e712ebcd194708::t_b28455ae59517a 27-29
+mod/timings.js
+  s_39c52e9be34fbb::t_46c6801259db98 1-49
+mod/LICENSE-lucide
+  s_e712ebcd194708::t_6999b16979cc77 1-43
+tests/mod-policy.test.js
+  s_e712ebcd194708::t_7aeeb9d8a05709 5,13,15,19-100
+  s_e712ebcd194708::t_b28455ae59517a 3
+  s_e712ebcd194708::t_b375af101de244 163-165
+  h_8158b585b672a3 166-222
+  s_e712ebcd194708::t_c8543549e6072b 101-162
+src/gateway/lock.ts
+  h_8158b585b672a3 1-35
+src/bin/herdr-smart-notify.ts
+  h_8158b585b672a3 1-4
+mod/policy.js
+  h_8158b585b672a3 1,4-77,79-88,90-91,96-109,120,123-151,155-160,162,164,166-171,173-182,187-191,204,206,218,223-226
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d317b029efe61f7242e1f08b6f52e8e9ca8b0f79",
+  "prompts": {},
+  "humans": {
+    "h_8158b585b672a3": {
+      "author": "hubert <hubert@lejian.com>"
+    }
+  },
+  "sessions": {
+    "s_39c52e9be34fbb": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28212-f0ff-7731-9c1f-83b5aba2c86d",
+        "model": "unknown"
+      },
+      "human_author": "hubert <hubert@lejian.com>"
+    },
+    "s_e712ebcd194708": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a281ab-3a25-71e1-8011-ffb7092c8ef2",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "hubert <hubert@lejian.com>"
+    }
+  }
+}
