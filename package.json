@@ -1,1 +1,51 @@
-{"name":"herdr-smart-notify","version":"0.2.0-preview","private":true,"type":"module","scripts":{"test":"node --test tests/mod-policy.test.js"}}
+{
+  "name": "herdr-smart-notify",
+  "version": "0.2.0-alpha.0",
+  "description": "Herdr Core / Herdr Desktop 的 AFK 智能通知（Bark / ntfy）",
+  "keywords": [
+    "herdr",
+    "notification",
+    "bark",
+    "ntfy",
+    "afk"
+  ],
+  "license": "MIT",
+  "author": "Hubert X <yi.xiang@live.cn>",
+  "homepage": "https://github.com/aceHubert/herdr-smart-notify#readme",
+  "bugs": "https://github.com/aceHubert/herdr-smart-notify/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aceHubert/herdr-smart-notify.git"
+  },
+  "type": "module",
+  "bin": {
+    "herdr-smart-notify": "dist/bin/herdr-smart-notify.js",
+    "hsn": "dist/bin/herdr-smart-notify.js"
+  },
+  "files": [
+    "dist/",
+    "mod/",
+    "!mod/gpui-kit.d.ts",
+    "!mod/jsconfig.json",
+    "config.example.json",
+    "config.schema.json"
+  ],
+  "engines": {
+    "node": ">=18.17"
+  },
+  "publishConfig": {
+    "tag": "alpha"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p .",
+    "typecheck": "tsc -p . --noEmit",
+    "test": "pnpm run build && node --test tests/*.test.js",
+    "prepack": "pnpm run build",
+    "prepublishOnly": "pnpm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.0.2"
+  },
+  "packageManager": "pnpm@12.29.0"
+}

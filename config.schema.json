@@ -27,6 +27,11 @@
       "pattern": "\\S",
       "description": "Bark 设备密钥。使用前请替换示例占位符。"
     },
+    "bark_url": {
+      "type": "string",
+      "const": "shortcuts://run-shortcut?name=Herdr",
+      "description": "可选。点按 Bark 通知时运行 iPhone 上名为 Herdr 的快捷指令。省略时保留 Bark 默认行为。"
+    },
     "topic": {
       "type": "string",
       "pattern": "\\S",
@@ -52,28 +57,48 @@
       "minimum": 1,
       "maximum": 31536000,
       "default": 90,
-      "description": "Auto 模式下，键鼠空闲多少秒后视为离开。检测到锁屏时立即视为离开。"
+      "description": "仅「自动」模式生效。键鼠连续空闲多少秒后视为离开。"
+    },
+    "suppress_while_at_desk": {
+      "type": "boolean",
+      "default": true,
+      "description": "Auto 模式下在桌时静默。关闭后，只要能读取键鼠空闲时间，在桌时也允许推送。"
+    },
+    "cancel_resolved": {
+      "type": "boolean",
+      "default": true,
+      "description": "取消已经解决的阻塞或错误提醒。关闭后，提醒仍可保留，直到发送、被新通知替换、终端移除或在「自动」模式中过期。"
+    },
+    "notify_when_locked": {
+      "type": "boolean",
+      "default": true,
+      "description": "Auto 模式下检测到锁屏就立即允许推送。关闭后，锁屏仍按键鼠空闲时间和在桌静默规则判断。"
+    },
+    "notify_remote": {
+      "type": "boolean",
+      "default": false,
+      "description": "推送通过 SSH 连接的远程终端提醒。默认关闭，仅推送本机终端，避免与远程网关重复通知。"
     },
     "min_work_seconds": {
       "type": "number",
       "minimum": 0,
       "maximum": 31536000,
       "default": 300,
-      "description": "触发完成通知所需的最短工作时间（秒）。设为 0 可关闭时长过滤。"
+      "description": "仅「自动」模式生效。任务达到此时长（秒）才会触发完成通知。设为 0 可关闭时长过滤。"
     },
     "completion_ttl_seconds": {
       "type": "number",
       "minimum": 1,
       "maximum": 31536000,
       "default": 300,
-      "description": "待发送的完成通知保留时间（秒）。"
+      "description": "仅「自动」模式生效。未发出的完成提醒从任务完成时起保留的秒数，切换模式不会重新计时。"
     },
     "attention_ttl_seconds": {
       "type": "number",
       "minimum": 0,
       "maximum": 31536000,
       "default": 43200,
-      "description": "未解决的 blocked 和 error 通知保留时间（秒）。示例设为 0 表示不限时，省略时为 12 小时。"
+      "description": "仅「自动」模式生效。待处理和错误提醒从首次发现时起保留的秒数，切换模式不会重新计时。设为 0 表示不限时，省略时为 12 小时。"
     },
     "events": {
       "type": "array",

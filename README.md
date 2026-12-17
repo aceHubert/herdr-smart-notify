@@ -1,136 +1,115 @@
 # Herdr Smart Notify
 
-一个面向 Herdr Core / Herdr Desktop 的 AFK 智能通知项目。它不依赖某个 Agent 的 Hook；当 Claude Code、Codex、OpenCode 等会话在 Herdr 中报告状态时，按 Mac 活动状态决定是否发送 Bark / ntfy 通知。
+离开电脑时，把 Herdr 里 Agent 的状态推送到手机。Claude Code、Codex、OpenCode 等 Agent 需要你处理、出错或完成长任务时，Smart Notify 会通过 [Bark](https://bark.day.app) 或 [ntfy](https://ntfy.sh) 发通知；你在电脑前时保持安静。
 
-> v0.2.0-preview：双运行模式源码及模拟测试。尚未在实际 macOS、Herdr Desktop 和 iOS 上完成端到端验证。
+- 不依赖任何 Agent 的 Hook，只读取 Herdr 报告的状态
+- 键鼠空闲或锁屏后才推送，短任务不打扰
+- 问题已解决的提醒自动取消
+- 提供 Herdr Desktop 插件和可独立运行的网关两种方式
 
-## 目录
+## 安装
+
+### 交给 Agent 安装
+
+在 Herdr 里的 Agent 终端粘贴：
 
 ```text
-bin/herdr-smart-notify # CLI：查询和切换运行端
-src/
-  gateway.py         # 独立网关：Herdr Core events.subscribe
-  mod/
-    mod.json         # Herdr Desktop Mod 声明
-    main.js          # 原生面板、状态观察、推送
-    policy.js        # Mod 状态机（纯 JS）
-config.example.json  # 两种运行方式共享配置
-config.schema.json   # 编辑器补全和校验规则
-scripts/             # 安装、launchd 注册和卸载
-tests/              # Python / JavaScript 状态机测试
+Read ~/.config/herdr-app/AGENTS.md, then add this mod: https://github.com/aceHubert/herdr-smart-notify
 ```
 
-## 两种运行方式
+### 手动安装
 
-| | Gateway | Desktop Mod |
+需要 Node.js 18.17 或更高版本。先启动 Herdr Desktop，切换到要使用的布局，然后运行：
+
+```bash
+pnpm add -g herdr-smart-notify@alpha   # 或 npm install -g herdr-smart-notify@alpha
+hsn install mod     # 安装插件，首次运行时创建配置
+hsn configure       # 添加快捷键 ⌘⌥N
+```
+
+`hsn` 是 `herdr-smart-notify` 的简写。安装后在 Herdr 中打开一次 Smart Notify 面板，并让布局保留它，插件才会持续监听。
+
+## 连接手机
+
+1. 在 iPhone 上安装 Bark，允许通知和锁屏显示，复制设备链接。
+2. 在电脑上按 **⌘⌥N** 打开 Smart Notify，进入「配置」页的「手机设置」。
+3. 粘贴设备链接或设备密钥，点「保存密钥」，再点「发送测试通知」。
+
+密钥只保存在本机 `~/.config/herdr-smart-notify/config.json`。使用 ntfy 时，点「打开配置文件」，把 `provider` 改为 `ntfy` 并填写 `topic`，可选 `token` 和 `server`。
+
+### 点按通知打开 Herdr（可选）
+
+Herdr 手机 App 暂不支持通过链接直接打开，可以借助「快捷指令」：
+
+1. 在 iPhone「快捷指令」中新建一个快捷指令，添加「打开 App」并选择 Herdr，命名为 `Herdr`。
+2. 在 Smart Notify「手机设置」中开启「点按通知打开 Herdr」。
+
+点按通知后会经过快捷指令再打开 Herdr，不会定位到具体终端。
+
+## 使用
+
+### 通知模式
+
+在面板「状态」页切换：
+
+| 模式 | 何时推送 |
+|---|---|
+| 自动（默认） | 离开电脑（键鼠空闲或锁屏）后推送，过滤短任务和过期提醒 |
+| 静默 | 暂停推送，提醒先暂存，切换模式后仍可补发 |
+| 始终推送 | 立即推送所有提醒，包括短任务 |
+
+### 常用设置
+
+在面板「配置」页调整，以下时间只在「自动」模式下生效：
+
+| 设置 | 默认值 | 说明 |
 |---|---|---|
-| 位置 | `src/gateway.py` | `src/mod/` |
-| 数据 | `hc connect` + `events.subscribe` | Herdr `agents()` |
-| 依赖 | Python 3.9+、hc | Herdr Desktop 内置 JS API |
-| Desktop 完全退出 | 可以继续运行 | 不可以 |
-| 当前会话焦点 | 不可见 | 可用于取消已查看的完成通知 |
-| macOS 自动启动 | launchd | 随已显示过的布局 Mod |
+| 离开判定时间 | 90 秒 | 键鼠空闲多久算离开 |
+| 最短任务时长 | 5 分钟 | 短于此时长的任务不发完成通知 |
+| 完成提醒有效期 | 5 分钟 | 在电脑前时，完成提醒最多暂存多久 |
+| 待处理提醒有效期 | 不限 | 等待处理和错误提醒保留多久 |
 
-`runtime` 只选 `gateway` 或 `mod`，不要同时启用两者，也不要同时使用其他重复推送的插件。两种模式共享 `~/.config/herdr-smart-notify/config.json` 和 `mode`，各自具有独立的状态机，当前不跨进程共享去重记录。两端在每次推送前复查 runtime；已发出的 HTTP 请求无法撤回。一个尚未解决的 Blocked 事件可能在切换或重启后再次通知。
+「通知事件」可分别开关「需要处理」「任务完成」「发生错误」。「推送规则」可设置在电脑前时是否静默、锁屏时是否立即通知、问题解决后是否取消提醒。
 
-## Runtime 命令
+所有设置都保存在 `config.json` 中，用编辑器打开可获得字段补全和说明。
 
-首次安装任一运行端时会安装 CLI，也可独立安装/升级：
+## 独立网关（可选）
 
-```bash
-bash scripts/install-bin.sh
-export PATH="$HOME/.local/bin:$PATH" # 如尚未加入 PATH，可写入 ~/.zshrc
-herdr-smart-notify runtime          # 查询：gateway 或 mod
-herdr-smart-notify runtime gateway  # 选择独立网关
-herdr-smart-notify runtime mod      # 选择 Desktop Mod
-```
-
-命令只原子更新共享配置的 `runtime`，保留推送凭证和其他字段，不修改 Auto/Desktop/Mobile 模式。CLI 需要 Python 3.9+；纯 Mod 运行本身仍不需要 Python。
-
-安装两个运行端并让 LaunchAgent 常驻后，无需手工重启：选择 `mod` 时 Gateway 结束 Core 订阅进入待机，选择 `gateway` 时自动重新订阅；已加载的 Mod 根据配置自动启停通知。切换在各自下一次配置读取时生效，通常数秒。命令不会安装或启动未运行的组件，也不会打开 Herdr Desktop；Mod 必须已加载。若仅使用 Mod，无需安装 Gateway。已安装旧版的用户须更新两端源码后才能使用 Gateway 待机/恢复能力。
-
-## 初始化配置
+插件随 Herdr Desktop 运行，退出 App 后就停止监听。需要在 Desktop 关闭时继续接收通知，可改用独立网关（仅 macOS，需要 PATH 中有 `hc`）：
 
 ```bash
-mkdir -p ~/.config/herdr-smart-notify
-chmod 700 ~/.config/herdr-smart-notify
-# 仅首次创建，避免覆盖现有配置
-(umask 077; cp -n config.example.json ~/.config/herdr-smart-notify/config.json)
-chmod 600 ~/.config/herdr-smart-notify/config.json
-nano ~/.config/herdr-smart-notify/config.json
+hsn install gateway           # 首次使用时创建配置
+hsn runtime gateway           # 切换到网关，插件自动进入待机
+hsn gateway --test-push       # 发送一条测试通知
+hsn gateway --dry-run         # 试运行，只记录不推送，Ctrl+C 结束
+hsn autostart enable          # 开机自动运行
 ```
 
-新安装的配置已引用 [JSON Schema](https://raw.githubusercontent.com/aceHubert/herdr-smart-notify/main/config.schema.json)。已有配置只需在 `~/.config/herdr-smart-notify/config.json` 的开头 `{` 后加入下面这行，即可在 VS Code 等支持 JSON Schema 的编辑器中获得字段补全、中文说明和错误提示。
+切回插件运行 `hsn runtime mod`，网关会自动待机。不再需要自动运行时执行 `hsn autostart disable`。请只启用一种方式，避免重复通知。
 
-```jsonc
-  "$schema": "https://raw.githubusercontent.com/aceHubert/herdr-smart-notify/main/config.schema.json",
-```
+## 命令
 
-只有编辑器需要下载 Schema。Gateway、Mod 和 CLI 均可在没有 `$schema` 的情况下读取配置。
+| 命令 | 作用 |
+|---|---|
+| `hsn install mod` | 安装 Herdr Desktop 插件 |
+| `hsn install gateway` | 准备独立网关的配置 |
+| `hsn configure` | 添加 ⌘⌥N 快捷键 |
+| `hsn runtime [gateway\|mod]` | 查看或切换运行方式 |
+| `hsn gateway [--dry-run\|--test-push]` | 运行网关 |
+| `hsn gateway --mode auto\|mobile\|desktop` | 在命令行切换通知模式 |
+| `hsn autostart enable\|disable` | 开启或关闭网关自动运行 |
 
-Bark：iPhone 安装 Bark 并允许锁屏通知，把设备 Key 填入 `device_key`。ntfy：将 `provider` 改为 `ntfy` 并填写 `topic`（建议使用认证保护），可选 `token` 和 HTTPS `server`。不要把真实凭证提交到 GitHub。
+## 注意事项
 
-默认策略：90 秒 AFK、锁屏立即允许推送（尽力检测）、完成事件只通知工作至少 300 秒的任务、完成通知 300 秒后过期，未解决的 Blocked/Error 无限期暂存。`attention_ttl_seconds: 0` 表示不限时。`events` 可选 blocked/done/error。`Working → Idle` 也可能是完成。Bark/ntfy 默认只发送 Agent 类型、Terminal 地址和通用状态，不读取终端屏幕、提示词或 cwd。第三方服务仍会收到这些元数据。
+- 「离开」根据 Mac 的键鼠空闲和锁屏判断，长时间阅读或看视频可能被误判为离开。
+- 推送内容只有 Agent 名称、终端地址和状态，不包含终端输出、提示词或目录。Bark、ntfy 服务仍会收到这些信息。
+- 电脑睡眠、断网或推送服务异常时，通知可能延迟或丢失。
 
-## A. 独立网关（macOS）
+## 致谢
 
-安装后执行 `herdr-smart-notify runtime gateway`（或编辑配置）。
-
-```bash
-bash scripts/install-gateway.sh
-herdr-smart-notify runtime gateway
-python3 ~/.config/herdr-smart-notify/gateway.py --presence
-python3 ~/.config/herdr-smart-notify/gateway.py --test-push
-python3 ~/.config/herdr-smart-notify/gateway.py --dry-run
-```
-
-`--dry-run` 不发送通知。正常测试：停止 dry-run 后去掉参数。确认有效后停止手工运行，再执行 `bash scripts/install-launchagent.sh`。如 `hc` 不在 PATH，将其绝对路径写入配置 `hc` 或使用 `--hc`。launchd 安装脚本需要 PATH 中有 hc。`bash scripts/uninstall-launchagent.sh` 停用自动启动，不删除配置。
-
-手动模式：
-
-```bash
-python3 ~/.config/herdr-smart-notify/gateway.py --mode mobile
-python3 ~/.config/herdr-smart-notify/gateway.py --mode desktop
-python3 ~/.config/herdr-smart-notify/gateway.py --mode auto
-```
-
-## B. 纯 Mod
-
-安装后选择 Mod；已更新的 Gateway 会自动进入待机。安装：
-
-```bash
-herdr-app check ./src/mod
-bash scripts/install-mod.sh
-herdr-smart-notify runtime mod
-```
-
-安装到 `$HERDR_APP_HOME/mods/smart-notify`（默认 `~/.config/herdr-app/mods/smart-notify`）。首次识别时按 `mod.json` 在当前布局底部放置一个面板，切换布局后需确保仍有一个已显示过的 Mod 实例。保留单一 Herdr Desktop 窗口/进程，面板显示模式、状态及待通知数量，并提供 Auto / Desktop / Mobile 三个按钮。窗口最小化或隐藏后，已加载的 Mod 定时器继续运行；完全退出 Desktop、移除面板或切换到未包含该 Mod 的布局后不保证运行。
-
-Mod 不需要 Python 或 Node.js 运行环境，但需要 Herdr Desktop 的当前原生 Mod API。可用 `herdr-app status` 检查报错。若出现 Mod 运行时不支持的 API，请依据本机自动生成的 `herdr.d.ts` / `gpui-kit.d.ts` 对照调整。卸载时从布局移除面板，并删除自行安装的 `smart-notify` 文件夹；配置可保留。
-
-## 行为和限制
-
-- Auto 根据本地 Mac 的物理键鼠空闲及锁屏近似判断，并非直接读取 iOS App 前台状态。阅读或看视频可能误判；Mobile 强制推送、Desktop 强制静默。检测异常时 Auto 默认不推送。
-- 事件先暂存；满足离开条件后检查当前状态。Agent 恢复工作或移除时取消旧请求。重复状态不会反复推送。网络失败后延迟重试（若推送成功但响应丢失，可能重复）。
-- Gateway 监听本机和 Core 已纳入的远程 terminal 根状态；Desktop Mod 观察 `agents()` 暴露的所有状态。官方 Desktop `Status` 当前定义为 working/blocked/done/idle，若未暴露 error，Mod 不保证独立的 error 通知；Gateway 支持 Core 报告的 error。一个 terminal 内 OSC 7501 多个独立 record 的细粒度通知暂未实现。
-- Desktop Mod 使用当前焦点和 Done→Idle 状态变化来近似取消已查看的完成通知。尚未处理的 Blocked 仍保留，不能把“看过”当作“解决”。Gateway 无精确会话已读信息。
-- 进程重启不回放已有 Done；仍未处理的 Blocked/Error 会重新入队。待通知和去重记录未持久化。Mod 定时读取快照，可能遗漏极短的状态变化；Gateway 事件流更适合持续监听。
-- Core 或网络断开时暂停发送并重连；主机睡眠、断网、系统暂停进程或 APNs/第三方服务异常时无法保证即时通知。Mod 模式还依赖 App 存活。
-- 本项目没有自建远程控制或消息服务，不监听手机，不上传终端内容，也不自动执行 Agent 命令。
-
-## 测试
-
-```bash
-PYTHONPATH=src python3 -m unittest discover -s tests -v
-node --test tests/mod-policy.test.js
-node --check src/mod/main.js
-herdr-app check ./src/mod  # 需要实际安装 Herdr Desktop
-```
-
-在 Mac 上建议用一个测试 Agent 分别验证：活跃时 Blocked 不推送；锁屏或离开 90 秒仍 Blocked 则推送；锁屏前已恢复 Working 则不推送；完成长任务与短任务过滤；返回工位后静默；Desktop 完全退出时只在 Gateway 模式工作。
-
-## 参考
-
-- [herdr-afk-notify](https://github.com/Argon-Sky/herdr-afk-notify)：AFK 通知策略设计参考。本项目为基于新接口的独立实现。
+- 通知策略参考 [herdr-afk-notify](https://github.com/Argon-Sky/herdr-afk-notify)
 - [Herdr Desktop Mod API](https://github.com/herdrdev/herdr-app/blob/master/defaults/AGENTS.md)
-- [Herdr Core JSON-RPC schema](https://github.com/herdrdev/herdr-core/blob/master/schema/README.md)
+
+## 许可证
+
+[MIT 许可证](https://opensource.org/license/mit)

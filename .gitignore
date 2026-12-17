@@ -6,3 +6,7 @@ mode
 *.log
 .env
 node_modules/
+# Herdr 原生检查在本地生成的编辑器文件
+/mod/gpui-kit.d.ts
+/mod/jsconfig.json
+dist/

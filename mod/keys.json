@@ -1,0 +1,8 @@
+{
+  "global": {
+    "cmd-alt-n": "mod.open:smart-notify"
+  },
+  "mod:smart-notify": {
+    "cmd-alt-n": "mod.open:smart-notify"
+  }
+}
