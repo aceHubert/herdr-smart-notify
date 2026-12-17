@@ -1,4 +1,5 @@
 {
+  "$schema": "https://raw.githubusercontent.com/aceHubert/herdr-smart-notify/main/config.schema.json",
   "runtime": "mod",
   "provider": "bark",
   "device_key": "REPLACE_WITH_BARK_KEY",

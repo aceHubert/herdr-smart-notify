@@ -15,6 +15,7 @@ src/
     main.js          # 原生面板、状态观察、推送
     policy.js        # Mod 状态机（纯 JS）
 config.example.json  # 两种运行方式共享配置
+config.schema.json   # 编辑器补全和校验规则
 scripts/             # 安装、launchd 注册和卸载
 tests/              # Python / JavaScript 状态机测试
 ```
@@ -58,6 +59,14 @@ chmod 700 ~/.config/herdr-smart-notify
 chmod 600 ~/.config/herdr-smart-notify/config.json
 nano ~/.config/herdr-smart-notify/config.json
 ```
+
+新安装的配置已引用 [JSON Schema](https://raw.githubusercontent.com/aceHubert/herdr-smart-notify/main/config.schema.json)。已有配置只需在 `~/.config/herdr-smart-notify/config.json` 的开头 `{` 后加入下面这行，即可在 VS Code 等支持 JSON Schema 的编辑器中获得字段补全、中文说明和错误提示。
+
+```jsonc
+  "$schema": "https://raw.githubusercontent.com/aceHubert/herdr-smart-notify/main/config.schema.json",
+```
+
+只有编辑器需要下载 Schema。Gateway、Mod 和 CLI 均可在没有 `$schema` 的情况下读取配置。
 
 Bark：iPhone 安装 Bark 并允许锁屏通知，把设备 Key 填入 `device_key`。ntfy：将 `provider` 改为 `ntfy` 并填写 `topic`（建议使用认证保护），可选 `token` 和 HTTPS `server`。不要把真实凭证提交到 GitHub。
 

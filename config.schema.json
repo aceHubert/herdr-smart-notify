@@ -1,0 +1,91 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/aceHubert/herdr-smart-notify/main/config.schema.json",
+  "title": "Herdr Smart Notify",
+  "description": "Gateway 和 Desktop Mod 共用的通知配置。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["runtime"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "供编辑器加载的 JSON Schema 地址。"
+    },
+    "runtime": {
+      "type": "string",
+      "enum": ["gateway", "mod"],
+      "description": "gateway 使用独立的 Herdr Core 网关，mod 使用 Herdr Desktop 插件。"
+    },
+    "provider": {
+      "type": "string",
+      "enum": ["bark", "ntfy"],
+      "default": "bark",
+      "description": "推送服务。Bark 需要 device_key，ntfy 需要 topic。"
+    },
+    "device_key": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Bark 设备密钥。使用前请替换示例占位符。"
+    },
+    "topic": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "ntfy 客户端订阅的主题。"
+    },
+    "token": {
+      "type": "string",
+      "description": "可选的 ntfy 访问令牌，无需填写 Bearer 前缀。"
+    },
+    "server": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^[Hh][Tt][Tt][Pp][Ss]://[^\\s/@?#]+(/[^\\s?#]*)?$",
+      "description": "推送服务的 HTTPS 基础地址，不含账号、密码、查询参数或片段。Bark 默认使用 https://api.day.app，ntfy 默认使用 https://ntfy.sh。"
+    },
+    "hc": {
+      "type": "string",
+      "minLength": 1,
+      "description": "仅 Gateway 使用。指定 hc 可执行文件路径，省略时从 PATH 查找。"
+    },
+    "away_seconds": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 31536000,
+      "default": 90,
+      "description": "Auto 模式下，键鼠空闲多少秒后视为离开。检测到锁屏时立即视为离开。"
+    },
+    "min_work_seconds": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 31536000,
+      "default": 300,
+      "description": "触发完成通知所需的最短工作时间（秒）。设为 0 可关闭时长过滤。"
+    },
+    "completion_ttl_seconds": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 31536000,
+      "default": 300,
+      "description": "待发送的完成通知保留时间（秒）。"
+    },
+    "attention_ttl_seconds": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 31536000,
+      "default": 43200,
+      "description": "未解决的 blocked 和 error 通知保留时间（秒）。示例设为 0 表示不限时，省略时为 12 小时。"
+    },
+    "events": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["blocked", "done", "error"] },
+      "default": ["blocked", "done", "error"],
+      "description": "需要推送的事件。空数组表示关闭所有事件通知。"
+    }
+  },
+  "if": {
+    "required": ["provider"],
+    "properties": { "provider": { "const": "ntfy" } }
+  },
+  "then": { "required": ["topic"] },
+  "else": { "required": ["device_key"] }
+}
